@@ -1,0 +1,39 @@
+# Blood & black metal theme: pure black surfaces, white text, bright red accent.
+# Locked dark appearance (no light/dark toggle).
+
+[theme]
+base = "dark"
+primaryColor = "#E10600"
+backgroundColor = "#000000"
+secondaryBackgroundColor = "#141414"
+textColor = "#FFFFFF"
+linkColor = "#FF4D4D"
+borderColor = "#4A0E0E"
+codeBackgroundColor = "#141414"
+codeTextColor = "#FFFFFF"
+redColor = "#E10600"
+grayColor = "#8C8C8C"
+
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "'Pirata One':https://fonts.googleapis.com/css2?family=Pirata+One&display=swap"
+headingFontWeights = [400, 400, 400, 400, 400, 400]
+metricValueFontWeight = 700
+baseRadius = "small"
+paddingTop = "1.5rem"
+
+chartCategoricalColors = ["#E10600", "#8C8C8C", "#9E0B0B", "#D4D4D4", "#FF4D4D", "#4D4D4D"]
+chartSequentialColors = ["#1A1A1A", "#2E2A2A", "#453232", "#5C3333", "#732F2F", "#8C2626", "#A61C1C", "#BF1111", "#D90808", "#FF1A1A"]
+
+dataframeHeaderBackgroundColor = "#1A0000"
+dataframeHeaderTextColor = "#FFFFFF"
+dataframeBorderColor = "#4A0E0E"
+
+[theme.sidebar]
+backgroundColor = "#0A0A0A"
+secondaryBackgroundColor = "#1A1A1A"
+textColor = "#FFFFFF"
+linkColor = "#FF4D4D"
+borderColor = "#4A0E0E"
+primaryColor = "#E10600"
+codeBackgroundColor = "#1A1A1A"
+codeTextColor = "#FFFFFF"
