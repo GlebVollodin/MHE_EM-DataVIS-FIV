@@ -3,121 +3,107 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from utils.charts import (
-    AXIS_STYLE,
-    BLOOD,
-    DRIED_BLOOD,
-    GREY,
-    ITEM_TOOLTIP,
-    RED,
-    tooltip,
-)
-from utils.data import AGE_GROUPS, condition_frequency, genre_summary, load_survey
+from utils.charts import BG, CREAM, ITEM_TOOLTIP, LEGEND, MINT, PINK, axis, tooltip
+from utils.data import condition_frequency, genre_summary, load_survey
+from utils.filters import active_filters, filtered_survey
 
-ALL_AGES = "All ages"
 CHART_HEIGHT = 440
-TREEMAP_REDS = [RED, "#B80500", BLOOD, "#7A0400", DRIED_BLOOD]
-TREEMAP_GREYS = ["#5A5A5A", "#3F3F3F", "#4D4D4D", "#333333"]
+EVERYONE = "All respondents"
+SELECTION = "Selection"
 
 df = load_survey()
+subset = filtered_survey()
+is_filtered = bool(active_filters())
 
 st.caption(
-    "Pick an age group to see how often each condition scores high "
-    "(7 or more out of 10) and which genres that group loves. "
-    "Hover over any bar or tile for details."
+    "Average self-reported scores and favourite genres of the respondents "
+    "matching the sidebar filters. Hover over any bar or tile for details."
 )
-
-age = st.segmented_control(
-    "Age group",
-    [ALL_AGES, *AGE_GROUPS],
-    default=ALL_AGES,
-    required=True,
-    key="age_group",
-    bind="query-params",
-)
-subset = df if age == ALL_AGES else df[df["Age group"] == age]
 
 freq = condition_frequency(subset)
-top = freq.iloc[int(freq["High score (%)"].argmax())]
+top = freq.iloc[int(freq["Average score"].argmax())]
 answered = subset["Music effects"].notna().sum()
 helps = (subset["Music effects"] == "Improve").sum() / answered if answered else 0.0
 
-with st.container(horizontal=True):
-    st.metric("Respondents", f"{len(subset):,}", border=True)
-    st.metric(
-        "Most frequent high score",
-        str(top["Condition"]),
-        border=True,
-        help=f"{top['High score (%)']}% of this group rate it 7 or higher.",
-    )
-    st.metric("Say music improves their mental health", f"{helps:.0%}", border=True)
-    st.metric(
-        "Median listening time",
-        f"{subset['Hours per day'].median():.1f} h/day",
-        border=True,
-    )
+# Equal-width columns and stretched heights keep the KPI cards aligned.
+respondents_col, top_col, helps_col, hours_col = st.columns(4)
+respondents_col.metric("Respondents", f"{len(subset):,}", border=True, height="stretch")
+top_col.metric(
+    "Highest average score",
+    str(top["Condition"]),
+    border=True,
+    height="stretch",
+    help=f"{top['Condition']} averages {top['Average score']} out of 10 in this group.",
+)
+helps_col.metric(
+    "Say music helps",
+    f"{helps:.0%}",
+    border=True,
+    height="stretch",
+    help="Share of respondents who say music improves their mental health.",
+)
+hours_col.metric(
+    "Median listening time",
+    f"{subset['Hours per day'].median():.1f} h/day",
+    border=True,
+    height="stretch",
+)
 
 
 def with_prefix(frame: pd.DataFrame, prefix: str) -> pd.DataFrame:
     return frame.rename(columns={c: f"{prefix}: {c}" for c in frame.columns if c != "Condition"})
 
 
-# Bar chart: the selected group in red, all ages in grey for comparison.
-groups = [age] if age == ALL_AGES else [ALL_AGES, age]
-bar_df = with_prefix(freq, age)
-if age != ALL_AGES:
-    bar_df = with_prefix(condition_frequency(df), ALL_AGES).merge(bar_df, on="Condition")
-
-# A fixed y-axis max across age groups keeps bar heights comparable when switching.
-y_max = max(
-    condition_frequency(df[df["Age group"] == group])["High score (%)"].max() for group in AGE_GROUPS
-)
-y_max = int(-(-y_max // 10) * 10)
+# Bar chart: the filtered selection in pink, all respondents in mint for comparison.
+if is_filtered:
+    groups = [EVERYONE, SELECTION]
+    bar_df = with_prefix(condition_frequency(df), EVERYONE).merge(
+        with_prefix(freq, SELECTION), on="Condition"
+    )
+else:
+    groups = [EVERYONE]
+    bar_df = with_prefix(freq, EVERYONE)
+highlight = groups[-1]
 
 column_index = {name: i for i, name in enumerate(bar_df.columns)}
-bar_series = []
-for group in groups:
-    series_tooltip = tooltip(
-        bar_df,
-        ["Condition"],
-        [
-            ("High score (≥ 7)", f"{group}: High score (%)", "%"),
-            ("Respondents with high score", f"{group}: Respondents with high score", ""),
-            ("Average score", f"{group}: Average score", " / 10"),
-            ("Median score", f"{group}: Median score", " / 10"),
-            ("Answered", f"{group}: Answered", " people"),
-        ],
-        heading_suffix=f" — {group}",
-    )
-    bar_series.append(
-        {
-            "type": "bar",
-            "name": group,
-            "encode": {"x": "Condition", "y": f"{group}: High score (%)"},
-            "itemStyle": {"color": RED if group == age else GREY},
-            "barMaxWidth": 56,
-            "label": {
-                "show": group == age,
-                "position": "top",
-                "color": "#FFFFFF",
-                "formatter": f"{{@[{column_index[f'{group}: High score (%)']}]}}%",
-            },
-            "tooltip": series_tooltip,
-        }
-    )
+bar_series = [
+    {
+        "type": "bar",
+        "name": group,
+        "encode": {"x": "Condition", "y": f"{group}: Average score"},
+        "itemStyle": {"color": PINK if group == highlight else MINT},
+        "barMaxWidth": 56,
+        "label": {
+            "show": group == highlight,
+            "position": "top",
+            "color": CREAM,
+            "fontWeight": "bold",
+            "formatter": f"{{@[{column_index[f'{group}: Average score']}]}}",
+        },
+        "tooltip": tooltip(
+            bar_df,
+            ["Condition"],
+            [
+                ("Average score", f"{group}: Average score", " / 10"),
+                ("Median score", f"{group}: Median score", " / 10"),
+                ("High score (≥ 7)", f"{group}: High score (%)", "%"),
+                ("Answered", f"{group}: Answered", " people"),
+            ],
+            heading_suffix=f" — {group}",
+        ),
+    }
+    for group in groups
+]
 
-# Treemap: biggest genres in shades of red, the rest in greys.
+# Treemap: one flat color; tile size carries the information.
 genres = genre_summary(subset)
+scope = "selection" if is_filtered else "all respondents"
 treemap_data = []
-for rank, genre in enumerate(genres.to_dict("records")):
-    if rank < len(TREEMAP_REDS):
-        color = TREEMAP_REDS[rank]
-    else:
-        color = TREEMAP_GREYS[rank % len(TREEMAP_GREYS)]
+for genre in genres.to_dict("records"):
     details = "<br/>".join(
         [
             f"<b>{escape(genre['Fav genre'])}</b>",
-            f"Fans: <b>{genre['Respondents']}</b> ({genre['Share (%)']}% of {escape(age.lower())})",
+            f"Fans: <b>{genre['Respondents']}</b> ({genre['Share (%)']}% of {scope})",
             f"Median age: <b>{genre['Median age']:.0f}</b>",
             f"Listening: <b>{genre['Hours per day']} h/day</b>",
             f"Say music improves: <b>{genre['Music improves (%)']}%</b>",
@@ -130,55 +116,46 @@ for rank, genre in enumerate(genres.to_dict("records")):
         {
             "name": genre["Fav genre"],
             "value": int(genre["Respondents"]),
-            "itemStyle": {"color": color},
+            "itemStyle": {"color": MINT},
             "tooltip": {"formatter": details},
         }
     )
 
 left, right = st.columns(2)
 
-with left, st.container(border=True):
-    st.subheader("How often conditions hit hard", anchor=False)
-    st.caption(
-        "Share of respondents who rate a condition 7 or higher."
-        + ("" if age == ALL_AGES else f" :red[Red: {age}] · Grey: all ages.")
-    )
+with left, st.container(border=True, height="stretch"):
+    st.subheader("How hard conditions hit", anchor=False)
+    st.caption("Average self-rated score per condition (0 = none, 10 = severe).")
+    st.space("stretch")  # Push the chart down so charts in a row line up
     st.echarts_chart(
         {
             "tooltip": ITEM_TOOLTIP,
-            "legend": {"show": age != ALL_AGES, "top": 0, "textStyle": {"color": "#FFFFFF"}},
+            "legend": {**LEGEND, "show": is_filtered},
             "grid": {"left": 16, "right": 16, "top": 48, "bottom": 48},
             "dataset": {"source": bar_df},
-            "xAxis": {
-                "type": "category",
-                "name": "Mental condition",
-                "nameLocation": "middle",
-                "nameGap": 32,
-                "axisLabel": {"interval": 0},
-                **AXIS_STYLE,
-            },
-            "yAxis": {
-                "type": "value",
-                "name": "Frequency (% with score ≥ 7)",
-                "min": 0,
-                "max": y_max,
-                "axisLabel": {"formatter": "{value}%"},
-                **AXIS_STYLE,
-            },
+            "xAxis": axis(
+                "category",
+                label={"interval": 0},
+                name="Mental condition",
+                nameLocation="middle",
+                nameGap=32,
+            ),
+            "yAxis": axis("value", name="Average score (0–10)", min=0, max=10, interval=1),
             "series": bar_series,
         },
         height=CHART_HEIGHT,
-        key="condition_frequency",
+        key="condition_averages",
         alt=(
-            f"{top['Condition']} scores high most often for {age.lower()}: "
-            f"{top['High score (%)']}% of respondents rate it 7 or higher"
+            f"{top['Condition']} has the highest average score in this group: "
+            f"{top['Average score']} out of 10"
         ),
     )
 
-with right, st.container(border=True):
+with right, st.container(border=True, height="stretch"):
     st.subheader("Favourite genres", anchor=False)
     st.caption("Tile size = number of respondents who named the genre as their favourite.")
     leader = genres.iloc[0]
+    st.space("stretch")  # Push the chart down so charts in a row line up
     st.echarts_chart(
         {
             "tooltip": ITEM_TOOLTIP,
@@ -193,12 +170,18 @@ with right, st.container(border=True):
                     "right": 0,
                     "top": 0,
                     "bottom": 0,
-                    "itemStyle": {"borderColor": "#000000", "borderWidth": 2, "gapWidth": 2},
-                    "emphasis": {"itemStyle": {"borderColor": "#FFFFFF"}},
+                    "itemStyle": {
+                        "color": MINT,
+                        "borderColor": BG,
+                        "borderWidth": 3,
+                        "gapWidth": 3,
+                        "borderRadius": 6,
+                    },
+                    "emphasis": {"itemStyle": {"borderColor": CREAM}},
                     "label": {
                         "show": True,
                         "formatter": "{b}\n{c}",
-                        "color": "#FFFFFF",
+                        "color": BG,
                         "fontWeight": "bold",
                     },
                     "data": treemap_data,
@@ -208,8 +191,8 @@ with right, st.container(border=True):
         height=CHART_HEIGHT,
         key="genre_treemap",
         alt=(
-            f"{leader['Fav genre']} is the most common favourite genre for "
-            f"{age.lower()}, with {leader['Share (%)']}% of respondents"
+            f"{leader['Fav genre']} is the most common favourite genre in this "
+            f"group, with {leader['Share (%)']}% of respondents"
         ),
     )
 

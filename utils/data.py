@@ -65,10 +65,12 @@ def genre_summary(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def age_condition_share(df: pd.DataFrame) -> pd.DataFrame:
-    """Wide table: per age group, % and count with a high score for each condition."""
+    """Wide table: per age group, average score, % and count with a high score per condition."""
     rows = []
     for group in AGE_GROUPS:
         subset = df[df["Age group"] == group]
+        if subset.empty:
+            continue
         row: dict[str, object] = {"Age group": group, "Group size": len(subset)}
         for condition in CONDITIONS:
             high = int((subset[condition] >= HIGH_SCORE).sum())
@@ -80,7 +82,7 @@ def age_condition_share(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def genre_condition_scores(df: pd.DataFrame) -> pd.DataFrame:
-    """Long table for the heatmap: average score per favourite genre and condition."""
+    """Long table for the heatmap: mean score per favourite genre and condition."""
     subset = df[~df["Fav genre"].isin(SMALL_GENRES)]
     rows = []
     for genre, fans in subset.groupby("Fav genre"):
@@ -89,7 +91,7 @@ def genre_condition_scores(df: pd.DataFrame) -> pd.DataFrame:
                 {
                     "Condition": condition,
                     "Genre": genre,
-                    "Average score": round(fans[condition].mean(), 1),
+                    "Mean score": round(fans[condition].mean(), 1),
                     "Respondents": len(fans),
                     "High score (%)": round(100 * (fans[condition] >= HIGH_SCORE).mean(), 1),
                 }
@@ -104,6 +106,8 @@ def tempo_scores(df: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for condition in CONDITIONS:
         for label, mask in ((f"< {BPM_SPLIT} BPM", slower), (f"≥ {BPM_SPLIT} BPM", ~slower)):
+            if not mask.any():
+                continue
             score = round(subset.loc[mask, condition].mean(), 2)
             rows.append(
                 {

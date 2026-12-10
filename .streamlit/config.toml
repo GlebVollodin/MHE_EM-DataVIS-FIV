@@ -1,39 +1,48 @@
-# Blood & black metal theme: pure black surfaces, white text, bright red accent.
+# Flat vector illustration theme: dark green surfaces, a muted retro palette
+# (pink, mint, yellow) and cream text. Every text color pair is >= 4.5:1.
 # Locked dark appearance (no light/dark toggle).
+
+[client]
+# Hide developer options (rerun, clear cache, deploy): the dataset is static.
+toolbarMode = "viewer"
 
 [theme]
 base = "dark"
-primaryColor = "#E10600"
-backgroundColor = "#000000"
-secondaryBackgroundColor = "#141414"
-textColor = "#FFFFFF"
-linkColor = "#FF4D4D"
-borderColor = "#4A0E0E"
-codeBackgroundColor = "#141414"
-codeTextColor = "#FFFFFF"
-redColor = "#E10600"
-grayColor = "#8C8C8C"
+primaryColor = "#F2A7C3"
+backgroundColor = "#10261D"
+secondaryBackgroundColor = "#1A3A2C"
+textColor = "#F6F0E1"
+linkColor = "#F7D774"
+borderColor = "#2F5A47"
+codeBackgroundColor = "#1A3A2C"
+codeTextColor = "#F6F0E1"
+redColor = "#F2A7C3"
+redTextColor = "#FFB3D1"
+greenColor = "#8FE3C0"
+greenTextColor = "#9DFFD6"
+yellowColor = "#F7D774"
+yellowTextColor = "#FFE58A"
 
-font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-headingFont = "'Pirata One':https://fonts.googleapis.com/css2?family=Pirata+One&display=swap"
-headingFontWeights = [400, 400, 400, 400, 400, 400]
+font = "'DM Sans':https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+headingFont = "'DM Sans':https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap"
+headingFontWeights = [700, 700, 700, 700, 600, 600]
 metricValueFontWeight = 700
-baseRadius = "small"
+baseRadius = "medium"
 paddingTop = "1.5rem"
 
-chartCategoricalColors = ["#E10600", "#8C8C8C", "#9E0B0B", "#D4D4D4", "#FF4D4D", "#4D4D4D"]
-chartSequentialColors = ["#1A1A1A", "#2E2A2A", "#453232", "#5C3333", "#732F2F", "#8C2626", "#A61C1C", "#BF1111", "#D90808", "#FF1A1A"]
+chartCategoricalColors = ["#F2A7C3", "#8FE3C0", "#F7D774", "#F6F0E1", "#E883A9", "#D4F3E4"]
+chartSequentialColors = ["#D4F3E4", "#B9EDD5", "#9EE6C7", "#8FE3C0", "#C4DE9A", "#F7D774", "#F5C68E", "#F3B5A8", "#F2A7C3", "#E883A9"]
 
-dataframeHeaderBackgroundColor = "#1A0000"
-dataframeHeaderTextColor = "#FFFFFF"
-dataframeBorderColor = "#4A0E0E"
+dataframeHeaderBackgroundColor = "#1A3A2C"
+dataframeHeaderTextColor = "#F6F0E1"
+dataframeBorderColor = "#2F5A47"
 
 [theme.sidebar]
-backgroundColor = "#0A0A0A"
-secondaryBackgroundColor = "#1A1A1A"
-textColor = "#FFFFFF"
-linkColor = "#FF4D4D"
-borderColor = "#4A0E0E"
-primaryColor = "#E10600"
-codeBackgroundColor = "#1A1A1A"
-codeTextColor = "#FFFFFF"
+backgroundColor = "#0B1D15"
+secondaryBackgroundColor = "#1A3A2C"
+textColor = "#F6F0E1"
+linkColor = "#F7D774"
+borderColor = "#2F5A47"
+primaryColor = "#F2A7C3"
+codeBackgroundColor = "#1A3A2C"
+codeTextColor = "#F6F0E1"

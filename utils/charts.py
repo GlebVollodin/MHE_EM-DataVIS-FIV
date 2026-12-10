@@ -1,39 +1,60 @@
-"""Shared colors and tooltip helpers for the ECharts charts."""
+"""Shared flat retro palette and ECharts helpers (axes, legends, tooltips)."""
 
 from html import escape
 
 import pandas as pd
 
-RED = "#E10600"
-BLOOD = "#9E0B0B"
-DRIED_BLOOD = "#5C0000"
-GREY = "#8C8C8C"
-LIGHT_GREY = "#D4D4D4"
-DARK_GREY = "#4D4D4D"
-ASH = "#2B2B2B"
+# Palette (all text pairs checked for >= 4.5:1 contrast)
+BG = "#10261D"  # Dark green page background; also the "ink" for labels on fills
+CREAM = "#F6F0E1"
+PINK = "#F2A7C3"
+PINK_DEEP = "#E883A9"
+MINT = "#8FE3C0"
+MINT_LIGHT = "#D4F3E4"
+YELLOW = "#F7D774"
+GRID = "#3F6B57"
+GRID_FAINT = "#244736"
+DIMMED_OPACITY = 0.3
+# Light to deep pink: one hue for heat; dark ink labels stay >= 5:1 on every shade.
+PINK_SHADES = ["#FDE7F0", "#F9CFE0", "#F4B0CB", "#EE8EB4", "#E36D9C"]
 
 CONDITION_COLORS = {
-    "Anxiety": RED,
-    "Depression": BLOOD,
-    "Insomnia": LIGHT_GREY,
-    "OCD": GREY,
+    "Anxiety": PINK,
+    "Depression": MINT,
+    "Insomnia": YELLOW,
+    "OCD": CREAM,
 }
 
 TOOLTIP_STYLE = {
-    "backgroundColor": "rgba(8, 8, 8, 0.96)",
-    "borderColor": RED,
-    "borderWidth": 1,
-    "textStyle": {"color": "#FFFFFF"},
-    "extraCssText": "box-shadow: 0 0 12px rgba(225, 6, 0, 0.45);",
+    "backgroundColor": "#173528",
+    "borderColor": MINT,
+    "borderWidth": 2,
+    "padding": [8, 12],
+    "textStyle": {"color": CREAM},
+    "extraCssText": "box-shadow: none; border-radius: 8px;",
 }
-
-AXIS_STYLE = {
-    "axisLine": {"lineStyle": {"color": DARK_GREY}},
-    "splitLine": {"lineStyle": {"color": ASH}},
-}
-
-
 ITEM_TOOLTIP = {**TOOLTIP_STYLE, "trigger": "item"}
+
+LEGEND = {
+    "top": 0,
+    "icon": "rect",
+    "itemWidth": 14,
+    "itemHeight": 14,
+    "textStyle": {"color": CREAM},
+}
+
+
+def axis(kind: str, *, label: dict | None = None, **options) -> dict:
+    """A flat axis: thin muted green lines and cream labels."""
+    return {
+        "type": kind,
+        "axisLine": {"lineStyle": {"color": GRID}},
+        "axisTick": {"show": False},
+        "splitLine": {"lineStyle": {"color": GRID_FAINT}},
+        "axisLabel": {"color": CREAM, **(label or {})},
+        "nameTextStyle": {"color": CREAM},
+        **options,
+    }
 
 
 def tooltip(
