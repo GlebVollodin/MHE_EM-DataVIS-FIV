@@ -43,8 +43,8 @@ helps_col.metric(
     help="Share of respondents who say music improves their mental health.",
 )
 hours_col.metric(
-    "Median listening time",
-    f"{subset['Hours per day'].median():.1f} h/day",
+    "Average listening time",
+    f"{subset['Hours per day'].mean():.1f} h/day",
     border=True,
     height="stretch",
 )
