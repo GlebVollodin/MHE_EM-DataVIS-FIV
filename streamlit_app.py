@@ -7,6 +7,14 @@ from utils.data import load_survey
 from utils.filters import active_filters, filtered_survey, render_filters
 
 HERO = Path(__file__).parent / "assets" / "hero.svg"
+COURSE = "EM-DataVIS-FIV ILV"
+GROUP = "Group 6"
+MEMBERS = [
+    "Abigail Fabian Havor (cc251080)",
+    "Hleb Volodin (cc252001)",
+    "Elena Steidel (cc251073)",
+    "Anja Marro (cc251009)",
+]
 # Subtle film-grain texture over the flat dark green background (requested style).
 GRAIN_SVG = (
     "<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'>"
@@ -25,6 +33,8 @@ st.html(
     # st.toast has no color or key option, so this targets its test id.
     '[data-testid="stToast"] { background-color: #1E5AA8; }'
     '[data-testid="stToast"], [data-testid="stToast"] * { color: #FFFFFF; }'
+    # Course, group and members under the title, in white.
+    ".st-key-team_info, .st-key-team_info * { color: #FFFFFF; }"
     # Sidebar show/hide toggle (« in the sidebar, » in the header when collapsed):
     # bigger, white and always visible. No theme option exists, so this targets test ids.
     '[data-testid="stSidebarCollapseButton"], [data-testid="stExpandSidebarButton"] '
@@ -79,8 +89,13 @@ with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
     st.html(f'<img src="{hero_uri}" alt="" width="150" height="102">', width="content")
     with st.container(gap=None):
         st.title("Music & mental health", anchor=False)
-        st.caption(
-            f"Showing **{selected}** of {total} respondents · "
+        with st.container(key="team_info", gap=None):
+            st.markdown(f"**{COURSE}** · {GROUP}")
+            # Non-breaking spaces keep each name and ID together when the line wraps.
+            st.markdown(" · ".join(m.replace(" ", " ") for m in MEMBERS))
+        st.markdown("---")
+        st.info(
+            f"Showing **{selected}** of {total} respondents; \n "
             + (f"Filters: {', '.join(filters)}" if filters else "No filters applied")
         )
 
