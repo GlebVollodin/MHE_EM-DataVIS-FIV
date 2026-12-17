@@ -88,7 +88,6 @@ with left, st.container(border=True, height="stretch"):
                         ["Age group"],
                         [
                             ("Average score", f"{condition} average", " / 10"),
-                            ("High score (≥ 7)", f"{condition} (%)", "%"),
                             ("Respondents with high score", f"{condition} (n)", ""),
                             ("Group size", "Group size", " people"),
                         ],
@@ -259,7 +258,6 @@ with left, st.container(border=True, height="stretch"):
                             ["Genre", "Condition"],
                             [
                                 ("Mean score", "Mean score", " / 10"),
-                                ("High score (≥ 7)", "High score (%)", "%"),
                                 ("Fans with this condition (≥ 7)", "Fans with condition", " people"),
                             ],
                         ),
