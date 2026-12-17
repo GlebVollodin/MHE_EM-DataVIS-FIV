@@ -93,7 +93,6 @@ with st.container(horizontal=True, vertical_alignment="center", gap="medium"):
             st.markdown(f"**{COURSE}** · {GROUP}")
             # Non-breaking spaces keep each name and ID together when the line wraps.
             st.markdown(" · ".join(m.replace(" ", " ") for m in MEMBERS))
-        st.markdown("---")
         st.info(
             f"Showing **{selected}** of {total} respondents; \n "
             + (f"Filters: {', '.join(filters)}" if filters else "No filters applied")

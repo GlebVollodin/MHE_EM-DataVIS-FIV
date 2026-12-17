@@ -94,6 +94,8 @@ def genre_condition_scores(df: pd.DataFrame) -> pd.DataFrame:
                     "Mean score": round(fans[condition].mean(), 1),
                     "Respondents": len(fans),
                     "High score (%)": round(100 * (fans[condition] >= HIGH_SCORE).mean(), 1),
+                    # Fans of this genre with this condition (score >= 7, the high-symptom threshold)
+                    "Fans with condition": int((fans[condition] >= HIGH_SCORE).sum()),
                 }
             )
     return pd.DataFrame(rows)

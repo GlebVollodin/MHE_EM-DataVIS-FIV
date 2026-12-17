@@ -28,12 +28,13 @@ from utils.filters import filtered_survey
 TOP_ROW_HEIGHT = 420
 GENRE_ROW_HEIGHT = 560
 EFFECT_COLORS = {"Improve": MINT, "No effect": YELLOW, "Worsen": PINK}
+# Full 0–10 scale in equal bands (filtered groups can average up to 10); top band first.
 HEAT_PIECES = [
-    {"lt": 3, "label": "< 3", "color": PINK_SHADES[0]},
-    {"gte": 3, "lt": 4, "label": "3–4", "color": PINK_SHADES[1]},
-    {"gte": 4, "lt": 5, "label": "4–5", "color": PINK_SHADES[2]},
-    {"gte": 5, "lt": 6, "label": "5–6", "color": PINK_SHADES[3]},
-    {"gte": 6, "label": "6+", "color": PINK_SHADES[4]},
+    {"gte": 8, "lte": 10, "label": "8–10", "color": PINK_SHADES[4]},
+    {"gte": 6, "lt": 8, "label": "6–8", "color": PINK_SHADES[3]},
+    {"gte": 4, "lt": 6, "label": "4–6", "color": PINK_SHADES[2]},
+    {"gte": 2, "lt": 4, "label": "2–4", "color": PINK_SHADES[1]},
+    {"gte": 0, "lt": 2, "label": "0–2", "color": PINK_SHADES[0]},
 ]
 
 df = filtered_survey()
@@ -211,19 +212,26 @@ with left, st.container(border=True, height="stretch"):
         heat_event = st.echarts_chart(
             {
                 "tooltip": ITEM_TOOLTIP,
-                "grid": {"left": 16, "right": 16, "top": 16, "bottom": 64},
+                # Room on the right for the vertical heat bar.
+                "grid": {"left": 16, "right": 80, "top": 16, "bottom": 16},
                 "dataset": {"source": heat},
-                "xAxis": axis("category", label={"interval": 0}, data=CONDITIONS),
+                "xAxis": axis(
+                    "category", label={"interval": 0, "rotate": 30}, data=CONDITIONS
+                ),
                 "yAxis": axis("category", label={"interval": 0}, data=genre_order),
                 "visualMap": {
                     "type": "piecewise",
                     "dimension": mean_index,
                     "pieces": HEAT_PIECES,
-                    "orient": "horizontal",
-                    "left": "center",
-                    "bottom": 0,
+                    # Vertical, beside the chart: never cut off, labels line up.
+                    "orient": "vertical",
+                    "right": 0,
+                    "top": "middle",
+                    "align": "left",
                     "itemWidth": 18,
                     "itemHeight": 14,
+                    "itemGap": 6,
+                    "itemSymbol": "rect",
                     "textStyle": {"color": CREAM},
                 },
                 "series": [
@@ -252,7 +260,7 @@ with left, st.container(border=True, height="stretch"):
                             [
                                 ("Mean score", "Mean score", " / 10"),
                                 ("High score (≥ 7)", "High score (%)", "%"),
-                                ("Fans of this genre", "Respondents", " people"),
+                                ("Fans with this condition (≥ 7)", "Fans with condition", " people"),
                             ],
                         ),
                     }
