@@ -75,7 +75,7 @@ with st.sidebar:
     render_filters()
     st.caption(
         "Music & Mental Health Survey (MxMH), 736 respondents, Aug–Nov 2022. "
-        "Scores are self-reported (0–10); a high score means 7 or more."
+        "Scores are self-reported (0–10)."
     )
     st.markdown(":yellow[**Correlation, not causation.**] Nothing here is medical advice.")
 
