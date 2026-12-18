@@ -27,7 +27,8 @@ from utils.filters import filtered_survey
 
 TOP_ROW_HEIGHT = 420
 GENRE_ROW_HEIGHT = 560
-EFFECT_COLORS = {"Improve": MINT, "No effect": YELLOW, "Worsen": PINK}
+LIGHT_BLOOD = "#E05A5A"  # Light blood red for "Worsen" (4:1 against the dark green)
+EFFECT_COLORS = {"Improve": MINT, "No effect": YELLOW, "Worsen": LIGHT_BLOOD}
 # Full 0–10 scale in equal bands (filtered groups can average up to 10); top band first.
 HEAT_PIECES = [
     {"gte": 8, "lte": 10, "label": "8–10", "color": PINK_SHADES[4]},
@@ -241,14 +242,15 @@ with left, st.container(border=True, height="stretch"):
                         # click select that genre's whole row.
                         "encode": {"x": "Condition", "y": "Genre", "itemName": "Genre"},
                         "selectedMode": "single",
+                        # Cell numbers stay hidden; hovering a cell reveals its mean.
                         "label": {
-                            "show": True,
+                            "show": False,
                             "color": BG,
                             "fontWeight": "bold",
                             "formatter": f"{{@[{mean_index}]}}",
                         },
                         "itemStyle": {"borderColor": BG, "borderWidth": 3, "borderRadius": 4},
-                        "emphasis": {"itemStyle": {"borderColor": CREAM}},
+                        "emphasis": {"itemStyle": {"borderColor": CREAM}, "label": {"show": True}},
                         "select": {
                             "itemStyle": {"color": BG, "borderColor": YELLOW, "borderWidth": 3},
                             "label": {"color": CREAM},

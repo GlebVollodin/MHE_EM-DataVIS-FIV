@@ -3,7 +3,7 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
-from utils.charts import BG, CREAM, ITEM_TOOLTIP, LEGEND, MINT, PINK, axis, tooltip
+from utils.charts import BG, CREAM, ITEM_TOOLTIP, LEGEND, MINT, PINK, SURFACE, axis, tooltip
 from utils.data import condition_frequency, genre_summary, load_survey
 from utils.filters import active_filters, filtered_survey
 
@@ -95,15 +95,26 @@ bar_series = [
     for group in groups
 ]
 
-# Treemap: one flat color; tile size carries the information.
+# Treemap: flat colors; tile size carries the information.
 genres = genre_summary(subset)
-scope = "selection" if is_filtered else "all respondents"
-treemap_data = []
-for genre in genres.to_dict("records"):
-    details = "<br/>".join(
+
+if is_filtered:
+    groups = [EVERYONE, SELECTION]
+    bar_df = with_prefix(condition_frequency(df), EVERYONE).merge(
+        with_prefix(freq, SELECTION), on="Condition"
+    )
+else:
+    groups = [EVERYONE]
+    bar_df = with_prefix(freq, EVERYONE)
+highlight = groups[-1]
+
+
+def genre_details(genre: dict, group: str) -> str:
+    """Tooltip text for one genre in one group (all respondents or the selection)."""
+    return "<br/>".join(
         [
-            f"<b>{escape(genre['Fav genre'])}</b>",
-            f"Fans: <b>{genre['Respondents']}</b> ({genre['Share (%)']}% of {scope})",
+            f"<b>{escape(genre['Fav genre'])} — {escape(group)}</b>",
+            f"Fans: <b>{genre['Respondents']}</b> ({genre['Share (%)']}% of {escape(group.lower())})",
             f"Median age: <b>{genre['Median age']:.0f}</b>",
             f"Listening: <b>{genre['Hours per day']} h/day</b>",
             f"Say music improves: <b>{genre['Music improves (%)']}%</b>",
@@ -112,14 +123,107 @@ for genre in genres.to_dict("records"):
             f"Insomnia <b>{genre['Insomnia']}</b> · OCD <b>{genre['OCD']}</b>",
         ]
     )
-    treemap_data.append(
+
+
+treemap_data = []
+if is_filtered:
+    # Like "How hard conditions hit": each genre tile holds two blocks, mint for all
+    # respondents and pink for the selection. Blocks are labelled with fan counts but
+    # sized by the genre's share of each group, so a much smaller selection stays
+    # comparable. Genres with no fans in the selection are left out.
+    everyone_genres = genre_summary(df)
+    selection_by_genre = {g["Fav genre"]: g for g in genres.to_dict("records")}
+    for genre in everyone_genres.to_dict("records"):
+        name = genre["Fav genre"]
+        picked = selection_by_genre.get(name)
+        if picked is None:
+            continue
+        children = [
+            {
+                "name": group,
+                "value": stats["Share (%)"],
+                "itemStyle": {"color": color},
+                "label": {"formatter": str(stats["Respondents"])},
+                "tooltip": {"formatter": genre_details(stats, group)},
+            }
+            for group, stats, color in ((EVERYONE, genre, MINT), (SELECTION, picked, PINK))
+        ]
+        treemap_data.append(
+            {
+                "name": name,
+                "value": round(float(genre["Share (%)"]) + float(picked["Share (%)"]), 1),
+                "tooltip": {
+                    "formatter": "<br/>".join(
+                        [
+                            f"<b>{escape(name)}</b>",
+                            f"{SELECTION}: <b>{picked['Respondents']} fans ({picked['Share (%)']}%)</b>",
+                            f"{EVERYONE}: <b>{genre['Respondents']} fans ({genre['Share (%)']}%)</b>",
+                        ]
+                    )
+                },
+                "children": children,
+            }
+        )
+else:
+    for genre in genres.to_dict("records"):
+        treemap_data.append(
+            {
+                "name": genre["Fav genre"],
+                "value": int(genre["Respondents"]),
+                "itemStyle": {"color": MINT},
+                "tooltip": {"formatter": genre_details(genre, EVERYONE)},
+            }
+        )
+
+treemap_series = {
+    "type": "treemap",
+    "name": "Favourite genre",
+    "roam": False,
+    "nodeClick": False,
+    "breadcrumb": {"show": False},
+    "left": 0,
+    "right": 0,
+    "top": 0,
+    "bottom": 0,
+    "emphasis": {"itemStyle": {"borderColor": CREAM}},
+    "data": treemap_data,
+}
+if is_filtered:
+    # Keep data order: genres by overall popularity, and mint before pink in every tile.
+    treemap_series["sort"] = False
+    treemap_series["levels"] = [
+        {"itemStyle": {"borderWidth": 0, "gapWidth": 4}},
         {
-            "name": genre["Fav genre"],
-            "value": int(genre["Respondents"]),
-            "itemStyle": {"color": MINT},
-            "tooltip": {"formatter": details},
-        }
-    )
+            # Genre tile: dark frame with the genre name in a header strip.
+            "itemStyle": {
+                "color": SURFACE,
+                "borderColor": SURFACE,
+                "borderWidth": 3,
+                "gapWidth": 2,
+                "borderRadius": 6,
+            },
+            "upperLabel": {"show": True, "height": 20, "color": CREAM, "fontWeight": "bold"},
+        },
+        {
+            # The two blocks inside, each labelled with its number of fans.
+            "itemStyle": {"borderWidth": 0, "borderRadius": 4},
+            "label": {"show": True, "color": BG, "fontWeight": "bold"},
+        },
+    ]
+else:
+    treemap_series["itemStyle"] = {
+        "color": MINT,
+        "borderColor": BG,
+        "borderWidth": 3,
+        "gapWidth": 3,
+        "borderRadius": 6,
+    }
+    treemap_series["label"] = {
+        "show": True,
+        "formatter": "{b}\n{c}",
+        "color": BG,
+        "fontWeight": "bold",
+    }
 
 left, right = st.columns(2)
 
@@ -153,46 +257,43 @@ with left, st.container(border=True, height="stretch"):
 
 with right, st.container(border=True, height="stretch"):
     st.subheader("Favourite genres", anchor=False)
-    st.caption("Tile size = number of respondents who named the genre as their favourite.")
+    if is_filtered:
+        st.caption(
+            "Each genre tile holds two blocks labelled with the number of fans, sized by "
+            "the genre's share of each group."
+        )
+    else:
+        st.caption("Tile size = number of respondents who named the genre as their favourite.")
     leader = genres.iloc[0]
+    chart_series: list[dict] = [treemap_series]
+    treemap_option: dict = {"tooltip": ITEM_TOOLTIP, "series": chart_series}
+    if is_filtered:
+        # Treemaps have no legend of their own: an invisible zero-size pie carries the
+        # two colors so the legend matches "How hard conditions hit".
+        treemap_series["top"] = 32
+        treemap_option["legend"] = {**LEGEND, "data": [EVERYONE, SELECTION], "selectedMode": False}
+        chart_series.append(
+            {
+                "type": "pie",
+                "radius": [0, 0],
+                "silent": True,
+                "label": {"show": False},
+                "tooltip": {"show": False},
+                "data": [
+                    {"name": EVERYONE, "value": 0, "itemStyle": {"color": MINT}},
+                    {"name": SELECTION, "value": 0, "itemStyle": {"color": PINK}},
+                ],
+            }
+        )
     st.space("stretch")  # Push the chart down so charts in a row line up
     st.echarts_chart(
-        {
-            "tooltip": ITEM_TOOLTIP,
-            "series": [
-                {
-                    "type": "treemap",
-                    "name": "Favourite genre",
-                    "roam": False,
-                    "nodeClick": False,
-                    "breadcrumb": {"show": False},
-                    "left": 0,
-                    "right": 0,
-                    "top": 0,
-                    "bottom": 0,
-                    "itemStyle": {
-                        "color": MINT,
-                        "borderColor": BG,
-                        "borderWidth": 3,
-                        "gapWidth": 3,
-                        "borderRadius": 6,
-                    },
-                    "emphasis": {"itemStyle": {"borderColor": CREAM}},
-                    "label": {
-                        "show": True,
-                        "formatter": "{b}\n{c}",
-                        "color": BG,
-                        "fontWeight": "bold",
-                    },
-                    "data": treemap_data,
-                }
-            ],
-        },
+        treemap_option,
         height=CHART_HEIGHT,
         key="genre_treemap",
         alt=(
             f"{leader['Fav genre']} is the most common favourite genre in this "
             f"group, with {leader['Share (%)']}% of respondents"
+            + (", compared with all respondents" if is_filtered else "")
         ),
     )
 

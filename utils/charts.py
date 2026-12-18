@@ -12,6 +12,7 @@ PINK_DEEP = "#E883A9"
 MINT = "#8FE3C0"
 MINT_LIGHT = "#D4F3E4"
 YELLOW = "#F7D774"
+SURFACE = "#1A3A2C"  # Card background (theme secondaryBackgroundColor); cream on it is 11:1
 GRID = "#3F6B57"
 GRID_FAINT = "#244736"
 DIMMED_OPACITY = 0.3
